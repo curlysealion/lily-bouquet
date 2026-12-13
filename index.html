@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09070b">
+  <title>A little bouquet for you</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#21101d 0,#100b12 42%,#08070a 100%);color:#f9eaf2;font-family:Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;padding:28px 14px}
+    main{width:min(100%,1000px);text-align:center}.eyebrow{font:11px/1.5 system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#c98eae;margin-bottom:18px}
+    .frame{border:1px solid rgba(239,166,203,.23);border-radius:18px;background:rgba(5,4,8,.72);box-shadow:0 24px 90px #0009,0 0 55px #b13d7720;padding:clamp(10px,2vw,22px);overflow:hidden}
+    #terminal{width:100%;min-height:360px;text-align:left}.xterm{padding:0}.xterm-viewport{overflow-y:hidden!important}
+    .message{white-space:pre-line;margin:23px 0 0;color:#f4c2da;font-size:clamp(19px,3vw,27px);line-height:1.6;text-shadow:0 0 22px #e77eae55}
+    .hint{font:11px system-ui,sans-serif;color:#9e8293;letter-spacing:.08em;margin-top:17px}.status{font:11px system-ui,sans-serif;color:#bd9bad;margin-top:13px}
+    @media(max-width:560px){body{padding:14px 8px}.frame{padding:7px;border-radius:12px}#terminal{min-height:280px}.xterm{font-size:8px!important}.xterm-screen{width:100%!important}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">a little something for you</div>
+  <section class="frame">
+    <div id="terminal" aria-label="An animated ASCII flower bouquet"></div>
+  </section>
+  <div class="status" id="status">Preparing your bouquet…</div>
+  <div class="hint">Best viewed with the page open · made with love</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+<script>
+(async()=>{
+ const status=document.getElementById('status');
+ const term=new Terminal({convertEol:true,cursorBlink:false,cursorStyle:'bar',disableStdin:true,scrollback:0,allowTransparency:true,theme:{background:'#08070a',foreground:'#f8e8f0',cursor:'#08070a',selectionBackground:'#75405d'},fontFamily:'"Courier New",monospace',fontSize:12,lineHeight:1.0});
+ term.open(document.getElementById('terminal'));
+ const fit=()=>{const w=document.getElementById('terminal').clientWidth;term.options.fontSize=Math.max(7,Math.min(12,Math.floor(w/90)));};fit();window.addEventListener('resize',fit);
+ const worker=new Worker('./runner.js');
+ worker.onmessage=e=>{if(e.data.type==='out')term.write(e.data.text);if(e.data.type==='ready')status.textContent='';if(e.data.type==='error'){status.textContent='The animation could not start. Please refresh the page.';console.error(e.data.message)}};
+ worker.postMessage({type:'start'});
+ window.addEventListener('pagehide',()=>worker.terminate());
+})();
+</script>
+</body></html>
